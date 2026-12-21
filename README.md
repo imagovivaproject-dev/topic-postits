@@ -4,7 +4,7 @@
 
 **Pin every AI thread. Never lose your flow.**
 
-![ThreadPin board preview](docs/preview.svg)
+![ThreadPin board preview](docs/demo.gif)
 
 Long AI conversations naturally branch into side bugs, quick questions, and new ideas. Later, finding where you left off is frustrating. **ThreadPin** gives your AI assistant an interactive **Sticky-Note (Post-it) board** and a **Save & Load Conversation** system so you can track every topic shift and jump back into any thread — across **Google Antigravity, Claude Desktop / Code, Cursor, VS Code, Windsurf, and Gemini CLI**.
 

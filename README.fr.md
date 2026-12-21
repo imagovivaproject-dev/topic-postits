@@ -4,7 +4,7 @@
 
 **Épinglez chaque fil de vos discussions IA. Ne perdez plus jamais le fil.**
 
-![ThreadPin board preview](docs/preview.svg)
+![ThreadPin board preview](docs/demo.gif)
 
 **ThreadPin** offre à votre assistant IA un **tableau interactif de Post-its** et un système **Sauvegarder & Charger des Conversations** pour **Google Antigravity, Claude Desktop / Code, Cursor, VS Code, Windsurf et Gemini CLI**.
 

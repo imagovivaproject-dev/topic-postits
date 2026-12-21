@@ -4,7 +4,7 @@
 
 **Fissa ogni filo delle tue chat AI. Non perdere mai più un argomento.**
 
-![ThreadPin board preview](docs/preview.svg)
+![ThreadPin board preview](docs/demo.gif)
 
 Nelle conversazioni lunghe con l'AI è normale deviare su bug improvvisi, idee o domande laterali. **ThreadPin** offre al tuo assistente AI una **bacheca Post-it interattiva** e un sistema **Salva & Carica Conversazione** compatibile con **Google Antigravity, Claude Desktop / Code, Cursor, VS Code, Windsurf e Gemini CLI**.
 

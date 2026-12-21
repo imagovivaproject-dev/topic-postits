@@ -4,7 +4,7 @@
 
 **Fija cada hilo de tus chats de IA. Nunca pierdas el flujo.**
 
-![ThreadPin board preview](docs/preview.svg)
+![ThreadPin board preview](docs/demo.gif)
 
 **ThreadPin** añade un **tablero interactivo de Post-its** y un sistema de **Guardar y Cargar Conversaciones** para **Google Antigravity, Claude Desktop / Code, Cursor, VS Code, Windsurf y Gemini CLI**.
 

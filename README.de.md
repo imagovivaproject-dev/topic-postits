@@ -4,7 +4,7 @@
 
 **Pinne jeden KI-Thread. Verliere nie wieder den Faden.**
 
-![ThreadPin board preview](docs/preview.svg)
+![ThreadPin board preview](docs/demo.gif)
 
 **ThreadPin** bietet deinem KI-Assistenten ein **interaktives Post-it-Board** und ein **Gespräche speichern & laden**-System für **Google Antigravity, Claude Desktop / Code, Cursor, VS Code, Windsurf und Gemini CLI**.
 
