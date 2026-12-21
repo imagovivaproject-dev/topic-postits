@@ -12,5 +12,5 @@ Use the `topic-postits` MCP tools to help the user navigate multi-topic conversa
 - **Log a topic shift**: Call `add_postit` with a short `title`, concise `summary`, appropriate `category` (`main`, `digression`, `idea`, `decision`, `todo`), and a ready-to-use `resumePrompt`.
 - **Update or complete**: Call `update_postit` to mark a topic `done`, `parked`, or `active`, or to pin/unpin it.
 - **Export**: Call `export_markdown` when the user wants a clean Markdown summary of the board.
-- **Save a conversation**: When the user asks to save the current conversation (e.g. *"Salva questa conversazione"*), call `save_snapshot` with a clear `name`, `topicTag`, executive `summary`, `decisions`, `nextSteps`, and `relatedFiles`.
+- **Save a conversation**: When the user asks to save the current conversation (e.g. *"Salva questa conversazione"*), call `save_snapshot` with a clear `name`, `topicTag`, `appOverview` (a 1–3 sentence blurb explaining what the app/project does), executive `summary`, `decisions`, `nextSteps`, and `relatedFiles`.
 - **Load a saved conversation**: When the user asks to list or load a previous conversation (e.g. *"Carica la conversazione X"*), call `list_snapshots` or `load_snapshot` to restore the full context immediately.
