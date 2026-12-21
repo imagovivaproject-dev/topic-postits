@@ -1,5 +1,7 @@
 # 📌 ThreadPin *(by Imagoviva)*
 
+> 🇬🇧 **English** | 🇮🇹 [Italiano](README.it.md) | 🇪🇸 [Español](README.es.md) | 🇫🇷 [Français](README.fr.md) | 🇩🇪 [Deutsch](README.de.md)
+
 **Pin every AI thread. Never lose your flow.**
 
 ![ThreadPin board preview](docs/preview.svg)
