@@ -1,0 +1,13 @@
+{
+  "name": "topic-postits",
+  "displayName": "Sommario Post-it",
+  "version": "1.0.0",
+  "author": "Franca Roscilli — Imagoviva",
+  "description": "Interactive sticky-note board that automatically tracks topic shifts, digressions, ideas, and parked threads during AI conversations.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Apri la bacheca Sommario Post-it",
+    "Quali argomenti abbiamo lasciato parcheggiati?",
+    "Esporta il sommario dei post-it in Markdown"
+  ]
+}

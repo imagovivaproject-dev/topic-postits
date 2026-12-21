@@ -1,0 +1,13 @@
+{
+  "name": "topic-postits",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "author": "Franca Roscilli — Imagoviva <imagovivaproject@gmail.com>",
+  "license": "SEE LICENSE IN LICENSE",
+  "description": "Multi-AI MCP server & interactive sticky-note board to track topic shifts across AI conversations.",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "install:antigravity": "bash scripts/install-antigravity.sh"
+  }
+}

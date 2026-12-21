@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "topic-postits": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/ABS/PATH/TO/topic-postits/dist/server.js", "--web-port=4173"]
+    }
+  }
+}

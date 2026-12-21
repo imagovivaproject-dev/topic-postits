@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "topic-postits": {
+      "command": "node",
+      "args": ["/ABS/PATH/TO/topic-postits/dist/server.js"]
+    }
+  }
+}
