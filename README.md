@@ -1,8 +1,10 @@
-# 📌 topic-postits
+# 📌 ThreadPin *(by Imagoviva)*
 
-**An interactive Sticky-Note (Post-it) board & MCP Server that automatically tracks topic shifts, digressions, ideas, and parked threads across AI conversations.**
+**Pin every AI thread. Never lose your flow.**
 
-![topic-postits board preview](docs/preview.svg)
+An interactive Sticky-Note (Post-it) board & MCP Server (`topic-postits`) that automatically tracks topic shifts, digressions, ideas, and parked threads across AI conversations.
+
+![ThreadPin board preview](docs/preview.svg)
 
 When working with AI coding assistants, long conversations naturally branch into side bugs, quick questions, and new ideas. Later, finding where you left off becomes painful. `topic-postits` gives your AI a lightweight sticky-note board that automatically captures topic changes and lets you jump back into any parked thread in one click.
 

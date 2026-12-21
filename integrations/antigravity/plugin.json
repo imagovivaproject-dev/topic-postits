@@ -1,13 +1,13 @@
 {
   "name": "topic-postits",
-  "displayName": "Sommario Post-it",
+  "displayName": "ThreadPin",
   "version": "1.0.0",
   "author": "Franca Roscilli — Imagoviva",
-  "description": "Interactive sticky-note board that automatically tracks topic shifts, digressions, ideas, and parked threads during AI conversations.",
+  "description": "Pin every AI thread. Never lose your flow. Interactive sticky-note board that automatically tracks topic shifts, digressions, ideas, and parked threads.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Apri la bacheca Sommario Post-it",
+    "Apri la bacheca ThreadPin",
     "Quali argomenti abbiamo lasciato parcheggiati?",
-    "Esporta il sommario dei post-it in Markdown"
+    "Esporta il sommario ThreadPin in Markdown"
   ]
 }
