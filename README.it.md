@@ -28,21 +28,13 @@ Nelle conversazioni lunghe con l'AI è normale deviare su bug improvvisi, idee o
 ### Passo 1 — Ottieni la tua Beta Key gratuita
 Vai su **[postits.imagoviva.dev](https://postits.imagoviva.dev)**, inserisci la tua email e copia la chiave (`IMV-...`).
 
-### Passo 2 — Scarica ThreadPin
+### Passo 2 — Installazione in 1 Solo Comando (macOS / Linux)
 ```bash
-git clone https://github.com/imagovivaproject-dev/topic-postits.git
-cd topic-postits
+curl -fsSL https://raw.githubusercontent.com/imagovivaproject-dev/topic-postits/main/install.sh | bash
 ```
-*(Nessun `npm install` o build necessario: il pacchetto è già pronto all'uso!)*
+Scarica ThreadPin, ti chiede la Beta Key, configura automaticamente tutte le AI installate (**Antigravity, Claude, Cursor, VS Code, Gemini CLI**) e crea backup `.bak` sicuri!
 
-### Passo 3 — Lancia l'installer guidato Multi-AI
-```bash
-npm run setup
-```
-Rileva automaticamente le AI installate (**Antigravity, Claude, Cursor, VS Code, Gemini CLI**), crea backup `.bak` sicuri e installa regole + server MCP. Poi imposta la chiave:
-```bash
-IMAGOVIVA_LICENSE_KEY=IMV-XXXX-XXXX-XXXX
-```
+*(Oppure manualmente: `git clone https://github.com/imagovivaproject-dev/topic-postits.git && cd topic-postits && npm run setup`)*
 
 ---
 

@@ -29,33 +29,13 @@ Long AI conversations naturally branch into side bugs, quick questions, and new 
 ### Step 1 — Get your Free Beta Key
 Visit **[postits.imagoviva.dev](https://postits.imagoviva.dev)**, enter your email, and copy your personal Beta Key (`IMV-...`).
 
-### Step 2 — Download ThreadPin
-Clone this repository (or download the latest zip from [Releases](https://github.com/imagovivaproject-dev/topic-postits/releases)):
+### Step 2 — One-Line Install (macOS / Linux)
 ```bash
-git clone https://github.com/imagovivaproject-dev/topic-postits.git
-cd topic-postits
+curl -fsSL https://raw.githubusercontent.com/imagovivaproject-dev/topic-postits/main/install.sh | bash
 ```
-*(No `npm install` or build step required — the ready-to-run bundle is already included!)*
+The installer downloads ThreadPin, asks for your Beta Key, automatically configures all detected AIs (**Antigravity, Claude, Cursor, VS Code, Gemini CLI**), and creates safe `.bak` backups.
 
-### Step 3 — Run the Guided Multi-AI Setup
-```bash
-npm run setup
-```
-The setup script automatically detects your installed AIs, backs up existing JSON configs (`.bak`), registers the MCP server, and installs the auto-tracking rules.
-
-You can also target specific AIs directly:
-```bash
-npm run setup -- --antigravity --claude --cursor --vscode --gemini-cli
-# Preview changes without modifying any files:
-npm run setup -- --all --dry-run
-# Also add project-level rules to a specific workspace:
-npm run setup -- --cursor --project /path/to/your/project
-```
-
-Then set your Beta Key in your environment or MCP config:
-```bash
-IMAGOVIVA_LICENSE_KEY=IMV-XXXX-XXXX-XXXX
-```
+*(Or clone manually: `git clone https://github.com/imagovivaproject-dev/topic-postits.git && cd topic-postits && npm run setup`)*
 
 ---
 

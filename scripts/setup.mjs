@@ -31,6 +31,7 @@ Targets (if omitted, detects installed AIs interactively):
   --all               Configure all detected AIs
 
 Options:
+  --key <IMV-...>     Your ThreadPin Beta Key from https://postits.imagoviva.dev
   --project <dir>     Also install project-level rules (.cursor/rules, CLAUDE.md, AGENTS.md) in <dir>
   --port <N>          Local web board port for non-MCP-App clients (default: 4173)
   --no-web            Disable --web-port on non-MCP-App clients (Markdown-only mode)
@@ -43,6 +44,7 @@ function parseCli(argv) {
   const opts = {
     targets: new Set(),
     all: false,
+    licenseKey: process.env.IMAGOVIVA_LICENSE_KEY || '',
     projectDir: null,
     webPort: 4173,
     noWeb: false,
@@ -61,6 +63,8 @@ function parseCli(argv) {
     else if (a === '--all') opts.all = true;
     else if (a === '--no-web') opts.noWeb = true;
     else if (a === '--dry-run') opts.dryRun = true;
+    else if (a.startsWith('--key=')) opts.licenseKey = a.slice('--key='.length).trim();
+    else if (a === '--key' && argv[i + 1]) opts.licenseKey = argv[++i].trim();
     else if (a.startsWith('--port=')) opts.webPort = Number(a.slice('--port='.length)) || 4173;
     else if (a === '--port' && argv[i + 1]) opts.webPort = Number(argv[++i]) || 4173;
     else if (a.startsWith('--project=')) opts.projectDir = path.resolve(a.slice('--project='.length));
@@ -166,23 +170,35 @@ function upsertMarkedMarkdown(filePath, content, dryRun) {
   console.log(`  ✓ ${existed ? 'Updated' : 'Created'} rule ${filePath}`);
 }
 
-function buildServerArgs(opts, enableWebDefault) {
+function buildServerEntry(opts, enableWebDefault, includeType = false) {
   const args = [serverPath];
   if (enableWebDefault && !opts.noWeb) {
     args.push(`--web-port=${opts.webPort}`);
   }
-  return args;
+  const entry = includeType
+    ? { type: 'stdio', command: 'node', args }
+    : { command: 'node', args };
+  if (opts.licenseKey) {
+    entry.env = { IMAGOVIVA_LICENSE_KEY: opts.licenseKey };
+  }
+  return entry;
 }
 
-function installAntigravity(dryRun) {
+function installAntigravity(dryRun, licenseKey) {
   const targetDir = path.join(home, '.gemini', 'config', 'plugins', 'topic-postits');
   if (dryRun) {
-    console.log(`  [dry-run] Would install Antigravity plugin to ${targetDir}`);
+    console.log(`  [dry-run] Would install Antigravity plugin to ${targetDir}${licenseKey ? ' (with Beta Key)' : ''}`);
     return;
   }
   fs.rmSync(targetDir, { recursive: true, force: true });
   fs.mkdirSync(path.join(targetDir, 'dist'), { recursive: true });
   fs.cpSync(path.join(rootDir, 'integrations', 'antigravity'), targetDir, { recursive: true });
+  if (licenseKey) {
+    const mcpPath = path.join(targetDir, 'mcp_config.json');
+    const cfg = JSON.parse(fs.readFileSync(mcpPath, 'utf8'));
+    cfg.mcpServers.board.env = { ...(cfg.mcpServers.board.env || {}), IMAGOVIVA_LICENSE_KEY: licenseKey };
+    fs.writeFileSync(mcpPath, `${JSON.stringify(cfg, null, 2)}\n`, 'utf8');
+  }
   fs.copyFileSync(path.join(rootDir, 'dist', 'server.js'), path.join(targetDir, 'dist', 'server.js'));
   fs.copyFileSync(path.join(rootDir, 'dist', 'board.html'), path.join(targetDir, 'dist', 'board.html'));
   fs.chmodSync(path.join(targetDir, 'dist', 'server.js'), 0o755);
@@ -225,6 +241,12 @@ async function main() {
     const answer = await rl.question(
       `Which AIs do you want to configure? (comma-separated, or Enter for detected [${detected.join(',') || 'antigravity'}]): `,
     );
+    if (!opts.licenseKey) {
+      const keyAnswer = await rl.question(
+        'Enter your ThreadPin Beta Key from https://postits.imagoviva.dev (or Enter to skip): ',
+      );
+      if (keyAnswer.trim()) opts.licenseKey = keyAnswer.trim();
+    }
     rl.close();
     const raw = answer.trim() || (detected.length ? detected.join(',') : 'antigravity');
     selected = raw
@@ -242,13 +264,13 @@ async function main() {
   for (const target of selected) {
     console.log(`\n→ ${target}`);
     if (target === 'antigravity') {
-      installAntigravity(opts.dryRun);
+      installAntigravity(opts.dryRun, opts.licenseKey);
     } else if (target === 'claude') {
       mergeJsonConfig(
         getClaudeConfigPath(),
         'mcpServers',
         'topic-postits',
-        { command: 'node', args: buildServerArgs(opts, true) },
+        buildServerEntry(opts, true),
         opts.dryRun,
       );
       upsertMarkedMarkdown(path.join(home, '.claude', 'CLAUDE.md'), claudeRule, opts.dryRun);
@@ -257,7 +279,7 @@ async function main() {
         path.join(home, '.cursor', 'mcp.json'),
         'mcpServers',
         'topic-postits',
-        { command: 'node', args: buildServerArgs(opts, true) },
+        buildServerEntry(opts, true),
         opts.dryRun,
       );
       const cursorGlobalRule = path.join(home, '.cursor', 'rules', 'topic-postits.mdc');
@@ -273,7 +295,7 @@ async function main() {
         getVSCodeMcpPath(),
         'servers',
         'topic-postits',
-        { type: 'stdio', command: 'node', args: buildServerArgs(opts, true) },
+        buildServerEntry(opts, true, true),
         opts.dryRun,
       );
     } else if (target === 'gemini-cli') {
@@ -281,7 +303,7 @@ async function main() {
         path.join(home, '.gemini', 'settings.json'),
         'mcpServers',
         'topic-postits',
-        { command: 'node', args: buildServerArgs(opts, true) },
+        buildServerEntry(opts, true),
         opts.dryRun,
       );
       upsertMarkedMarkdown(path.join(home, '.gemini', 'GEMINI.md'), genericRule, opts.dryRun);
