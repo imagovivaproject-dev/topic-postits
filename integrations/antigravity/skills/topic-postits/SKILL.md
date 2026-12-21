@@ -7,7 +7,7 @@ description: Manage the interactive Topic Post-it board — open the board, revi
 
 Use the `topic-postits` MCP tools to help the user navigate multi-topic conversations:
 
-- **Open the visual board**: Call `open_board` to open or refresh the interactive **Sommario Post-it** side pane.
+- **Open the visual board**: Call `open_board({ folder: "<current-project-name>" })` so ThreadPin opens focused ONLY on the current conversation/project's Post-its (omit `folder` only if the user explicitly asks for all projects).
 - **Find parked or past topics**: Call `list_postits` (e.g. `status: "parked"` or `query: "<keyword>"`) and present a concise overview so the user can pick what to resume.
 - **Log a topic shift**: Call `add_postit` with a short `title`, concise `summary`, appropriate `category` (`main`, `digression`, `idea`, `decision`, `todo`), and a ready-to-use `resumePrompt`.
 - **Update or complete**: Call `update_postit` to mark a topic `done`, `parked`, or `active`, or to pin/unpin it.
