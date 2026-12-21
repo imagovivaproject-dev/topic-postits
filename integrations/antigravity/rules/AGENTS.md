@@ -7,6 +7,7 @@ Silently maintain the user's sticky-note summary without interrupting their flow
 1. **Topic shift / digression**: The user moves away from the current task to a different question, bug, or side topic -> call `add_postit` with `category: "digression"` (or `"main"` if it's a new primary workstream). By default, `add_postit` parks the previous active post-it so it is never lost.
 2. **Idea or decision**: A concrete architectural decision or notable idea emerges during discussion -> call `add_postit` with `category: "decision"` or `"idea"` and `parkPreviousActive: false`.
 3. **Parked / resumed / completed**: When a tracked topic is finished, call `update_postit` with `status: "done"`. When returning to a previously parked topic, call `update_postit` with `status: "active"`.
+4. **Open linked folder beside the chat**: When saving a conversation snapshot (`save_snapshot`) or resuming work on a tracked project folder, call `open_board({ folder: "<topicTag>" })` once so the linked ThreadPin folder opens automatically in the side pane.
 
 ## Guidelines
 - **Do not spam**: Do not create a new post-it for minor follow-up questions on the exact same topic.
