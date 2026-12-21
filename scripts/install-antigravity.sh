@@ -4,8 +4,10 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TARGET_DIR="${HOME}/.gemini/config/plugins/topic-postits"
 
-echo "Building topic-postits..."
-(cd "${ROOT_DIR}" && npm run build)
+if [ -f "${ROOT_DIR}/src/server.ts" ]; then
+  echo "Building topic-postits..."
+  (cd "${ROOT_DIR}" && npm run build)
+fi
 
 echo "Installing Antigravity plugin to ${TARGET_DIR}..."
 rm -rf "${TARGET_DIR}"

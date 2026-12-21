@@ -8,3 +8,4 @@ You have access to the `topic-postits` MCP server (`add_postit`, `update_postit`
 - Whenever the user shifts to a new topic, digression, side bug, or notable decision, silently call `add_postit` with a concise title (3–7 words), 1–2 sentence summary, category (`main`, `digression`, `idea`, `decision`, `todo`), and `resumePrompt`.
 - Do not create post-its for minor follow-ups on the exact same topic.
 - Mark finished topics as `done` via `update_postit`.
+- When the user says `"Salva su ThreadPin"`, create colored Post-its (`add_postit`) for main topics/decisions/tasks AND call `save_snapshot` with a plain, non-technical 1–2 sentence `appOverview`, `summary`, `decisions`, `nextSteps`, and `relatedFiles`.

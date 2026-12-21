@@ -4,16 +4,17 @@
 
 ![ThreadPin board preview](docs/preview.svg)
 
-Long AI conversations naturally branch into side bugs, quick questions, and new ideas. Later, finding where you left off is frustrating. **ThreadPin** gives your AI assistant an interactive **Sticky-Note (Post-it) board** and a **Save & Load Conversation** system so you can track every topic shift and jump back into any thread — across Antigravity, Claude, Cursor, VS Code, Windsurf, and Gemini CLI.
+Long AI conversations naturally branch into side bugs, quick questions, and new ideas. Later, finding where you left off is frustrating. **ThreadPin** gives your AI assistant an interactive **Sticky-Note (Post-it) board** and a **Save & Load Conversation** system so you can track every topic shift and jump back into any thread — across **Google Antigravity, Claude Desktop / Code, Cursor, VS Code, Windsurf, and Gemini CLI**.
 
 ---
 
 ## ✨ What ThreadPin Does
 
-- **📌 Automatic Topic-Shift Post-its**: Your AI silently creates a color-coded Post-it (`Main`, `Digression`, `Idea`, `Decision`, `To Resume`) whenever you pivot to a new topic — automatically parking the previous thread so nothing gets lost.
-- **📁 Project Tabs & Filters**: Automatic tabs per project/tag, status filters (`Active`, `Parked`, `Done`), category filter, instant search, clickable related files, and one-click **Copy Markdown**.
-- **💾 Save & Load Conversations (*Conversation Snapshots*)**: Save the full state of any conversation (summary, key decisions, next steps, related files, and linked Post-its) and reload it in one click in a brand-new chat — or export/import `.json` snapshots across different AIs and computers.
-- **🧩 Works Everywhere**: Native interactive side-pane & sidebar UI in **Google Antigravity** (MCP App), plus automatic local browser board (`http://127.0.0.1:4173`) and Markdown support for **Claude Desktop / Code**, **Cursor**, **VS Code**, **Windsurf**, and **Gemini CLI**.
+- **📌 Automatic Topic-Shift Post-its**: Your AI silently creates color-coded Post-its (`Main`, `Digression`, `Idea`, `Decision`, `To Resume`) whenever you pivot to a new topic — automatically parking the previous thread so nothing gets lost.
+- **🔒 Focus Mode beside your chat**: In Antigravity's side pane, ThreadPin opens focused **only on the current project's Post-its** (zero clutter from other projects), with a clean 2-tab layout: **`📌 Post-it`** and **`📁 Progetti`**.
+- **📁 Projects & Conversation Snapshots (`Salva su ThreadPin`)**: Save any conversation with one click (**`💾 Salva chat`**) or by typing **`Salva su ThreadPin`**. Inside **`📁 Progetti`**, each project shows a plain-language **`🧩 Cosa fa l'app`** blurb, **`🔍 Esamina`** (full summary, decisions, next steps, clickable files), **`📂 Carica in chat`**, and **`.json` export/import**.
+- **⬇ Save as Markdown (`.md`)**: Download all visible Post-its (**`⬇ Salva .md`**) or any single Post-it (**`⬇`** on each card) directly to your computer.
+- **🔄 Auto-Refresh**: Automatically syncs whenever you switch back to ThreadPin from another chat.
 - **🔒 100% Local Data**: Your Post-its and conversation snapshots stay locally on your machine.
 
 ---
@@ -34,17 +35,19 @@ cd topic-postits
 ```
 *(No `npm install` or build step required — the ready-to-run bundle is already included!)*
 
-### Step 3 — Run the Guided Setup
+### Step 3 — Run the Guided Multi-AI Setup
 ```bash
 npm run setup
 ```
-The setup script automatically detects your installed AIs (**Antigravity, Claude Desktop, Cursor, VS Code, Gemini CLI**), backs up existing JSON configs (`.bak`), registers the MCP server, and installs the auto-tracking rules.
+The setup script automatically detects your installed AIs, backs up existing JSON configs (`.bak`), registers the MCP server, and installs the auto-tracking rules.
 
 You can also target specific AIs directly:
 ```bash
 npm run setup -- --antigravity --claude --cursor --vscode --gemini-cli
-# Preview changes without writing files:
+# Preview changes without modifying any files:
 npm run setup -- --all --dry-run
+# Also add project-level rules to a specific workspace:
+npm run setup -- --cursor --project /path/to/your/project
 ```
 
 Then set your Beta Key in your environment or MCP config:
@@ -54,25 +57,30 @@ IMAGOVIVA_LICENSE_KEY=IMV-XXXX-XXXX-XXXX
 
 ---
 
-## 💬 Everyday Usage Examples
+## 🛠️ Manual Installation by Platform (Optional)
 
-- **Open the board**: *"Open ThreadPin"* (or click **`+` → ThreadPin** in Antigravity's side pane, or open `http://127.0.0.1:4173` on Cursor / VS Code / Claude).
-- **Automatic topic tracking**: Just chat normally — when you digress to a side bug or new idea, ThreadPin logs a Post-it and parks the previous topic automatically.
-- **Resume a parked topic**: Click **↩ Riprendi in chat** on any Post-it (or ask *"What topics did we leave parked?"*).
-- **Save a conversation**: *"Save this conversation as 'Launch Plan'"*
-- **Load a saved conversation in a new chat**: Switch to the **💾 Conversazioni** tab and click **📂 Carica in chat** (or ask *"Load the 'Launch Plan' conversation"*).
+- **Google Antigravity**: Run `npm run install:antigravity` (installs the full plugin with native side pane & sidebar UI to `~/.gemini/config/plugins/topic-postits/`).
+- **Claude Desktop / Claude Code**: Add [`integrations/claude/claude_desktop_config.snippet.json`](integrations/claude/claude_desktop_config.snippet.json) to your Claude MCP config and copy [`integrations/claude/CLAUDE.md`](integrations/claude/CLAUDE.md) into `~/.claude/CLAUDE.md`.
+- **Cursor**: Copy [`integrations/cursor/mcp.json`](integrations/cursor/mcp.json) to `~/.cursor/mcp.json` and [`integrations/cursor/topic-postits.mdc`](integrations/cursor/topic-postits.mdc) to `~/.cursor/rules/topic-postits.mdc`. Open `http://127.0.0.1:4173` in your browser for the interactive board.
+- **VS Code (Copilot MCP)**: Add [`integrations/vscode/mcp.json`](integrations/vscode/mcp.json) to your VS Code User `mcp.json` and copy [`integrations/generic/AGENTS.md`](integrations/generic/AGENTS.md).
+- **Windsurf / Gemini CLI / Other MCP Clients**: Point your MCP config to `node /ABS/PATH/TO/topic-postits/dist/server.js --web-port=4173` and copy [`integrations/generic/AGENTS.md`](integrations/generic/AGENTS.md).
 
 ---
 
-## 🧩 Compatibility Matrix
+## 💬 Everyday Usage
 
-| AI Client | MCP Tools | Auto-Tracking Rule | Interactive Board UI |
-| :--- | :---: | :---: | :--- |
-| **Google Antigravity** | ✅ | ✅ (`rules/AGENTS.md`) | ✅ Native Side Pane & Sidebar (MCP App) |
-| **Claude Desktop / Code** | ✅ | ✅ (`CLAUDE.md`) | ✅ MCP App / Browser UI (`:4173`) |
-| **Cursor** | ✅ | ✅ (`.cursor/rules/*.mdc`) | ✅ Browser UI (`http://127.0.0.1:4173`) |
-| **VS Code (Copilot MCP)** | ✅ | ✅ (`AGENTS.md`) | ✅ Browser UI (`http://127.0.0.1:4173`) |
-| **Windsurf / Gemini CLI** | ✅ | ✅ (`AGENTS.md`) | ✅ Browser UI (`http://127.0.0.1:4173`) |
+- **Save a conversation + Post-its**: Click **`💾 Salva chat`** or type **`Salva su ThreadPin`**.
+- **Inspect or reload a saved project**: Open the **`📁 Progetti`** tab → click a project → **`🔍 Esamina`** or **`📂 Carica in chat`**.
+- **Resume a parked Post-it**: Click **`↩ Riprendi in chat`** on any Post-it.
+- **Save Post-its to disk**: Click **`⬇ Salva .md`** (all visible) or **`⬇`** on any single Post-it.
+
+---
+
+## 💬 Feedback, Bug Reports & Feature Requests
+
+Found a bug or have an idea for a new feature?
+- **[🐛 Report a Bug](https://github.com/imagovivaproject-dev/topic-postits/issues/new?labels=bug&title=%5BBug%5D+)**
+- **[💡 Suggest a Feature](https://github.com/imagovivaproject-dev/topic-postits/issues/new?labels=enhancement&title=%5BIdea%5D+)**
 
 ---
 
