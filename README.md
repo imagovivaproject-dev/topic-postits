@@ -79,8 +79,9 @@ IMAGOVIVA_LICENSE_KEY=IMV-XXXX-XXXX-XXXX
 ## 💬 Feedback, Bug Reports & Feature Requests
 
 Found a bug or have an idea for a new feature?
-- **[🐛 Report a Bug](https://github.com/imagovivaproject-dev/topic-postits/issues/new?labels=bug&title=%5BBug%5D+)**
-- **[💡 Suggest a Feature](https://github.com/imagovivaproject-dev/topic-postits/issues/new?labels=enhancement&title=%5BIdea%5D+)**
+- **[🐛 Report a Bug (`beta@imagoviva.dev`)](mailto:beta@imagoviva.dev?subject=ThreadPin%20Bug%20Report)**
+- **[💡 Suggest a Feature (`beta@imagoviva.dev`)](mailto:beta@imagoviva.dev?subject=ThreadPin%20Feature%20Idea)**
+- Or open a [GitHub Issue](https://github.com/imagovivaproject-dev/topic-postits/issues).
 
 ---
 
