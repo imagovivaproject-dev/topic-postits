@@ -15,8 +15,9 @@ Long AI conversations naturally branch into side bugs, quick questions, and new 
 - **📌 Automatic Topic-Shift Post-its**: Your AI silently creates color-coded Post-its (`Main`, `Digression`, `Idea`, `Decision`, `To Resume`) whenever you pivot to a new topic — automatically parking the previous thread so nothing gets lost.
 - **🔒 Focus Mode beside your chat**: In Antigravity's side pane, ThreadPin opens focused **only on the current project's Post-its** (zero clutter from other projects), with a clean 2-tab layout: **`📌 Post-it`** and **`📁 Progetti`**.
 - **📁 Projects & Conversation Snapshots (`Salva su ThreadPin`)**: Save any conversation with one click (**`💾 Salva chat`**) or by typing **`Salva su ThreadPin`**. Inside **`📁 Progetti`**, each project shows a plain-language **`🧩 Cosa fa l'app`** blurb, **`🔍 Esamina`** (full summary, decisions, next steps, clickable files), **`📂 Carica in chat`**, and **`.json` export/import**.
-- **⬇ Save as Markdown (`.md`)**: Download all visible Post-its (**`⬇ Salva .md`**) or any single Post-it (**`⬇`** on each card) directly to your computer.
-- **🔄 Auto-Refresh**: Automatically syncs whenever you switch back to ThreadPin from another chat.
+- **⬇ Save & ⬆ Import (`.md` / `.json`)**: Download all visible Post-its (**`⬇ Salva .md`**) or any single Post-it (**`⬇`** on each card) directly into `~/Downloads`, and re-import `.md` Post-its or `.json` snapshots anytime via **`⬆ Import`**.
+- **☁️ Vault Backup & Full Project Restore**: In **`📁 Progetti`**, click **`☁️ Vault GitHub`** to back up all Post-its, snapshots, and a readable `PROGETTI.md` index locally (`~/Documents/ThreadPin-Vault/`) and to your private GitHub repo — then click **`⬇ Ripristina Vault`** on any new computer, or **`🔄 Ripristina Codice + Chat`** inside **`🔍 Esamina`** to clone a project's GitHub repo and reload its full conversation context.
+- **🔄 Auto-Refresh & 5 Languages**: Auto-detects system language (`EN`, `IT`, `ES`, `FR`, `DE`) with a manual selector inside **`?`**.
 - **🔒 100% Local Data**: Your Post-its and conversation snapshots stay locally on your machine.
 
 ---

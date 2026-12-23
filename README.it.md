@@ -15,7 +15,8 @@ Nelle conversazioni lunghe con l'AI è normale deviare su bug improvvisi, idee o
 - **📌 Post-it automatici ai cambi di argomento**: l'AI crea Post-it colorati (`Principale`, `Digressione`, `Idea`, `Decisione`, `Da riprendere`) e parcheggia automaticamente il filo precedente.
 - **🔒 Modalità Focus accanto alla chat**: in Antigravity si apre focalizzato **solo sui Post-it del progetto corrente**, con 2 tab puliti (**`📌 Post-it`** | **`📁 Progetti`**).
 - **📁 Progetti & Snapshot (`Salva su ThreadPin`)**: clicca **`💾 Salva chat`** (o scrivi `Salva su ThreadPin`) per salvare Post-it + riassunto con **`🧩 Cosa fa l'app`**, **`🔍 Esamina`**, **`📂 Carica in chat`** ed export/import `.json`.
-- **⬇ Salva e ⬆ Importa `.md`**: salva tutti i Post-it o il singolo Post-it in `~/Downloads` e reimportali quando vuoi.
+- **⬇ Salva e ⬆ Importa (`.md` / `.json`)**: salva tutti i Post-it o il singolo Post-it in `~/Downloads` e reimporta `.md` o snapshot `.json` quando vuoi tramite **`⬆ Importa`**.
+- **☁️ Vault Backup & Ripristino Completo**: in **`📁 Progetti`**, clicca **`☁️ Vault GitHub`** per salvare Post-it, Conversazioni e `PROGETTI.md` in `~/Documents/ThreadPin-Vault/` e sul tuo repo GitHub privato — poi usa **`⬇ Ripristina Vault`** su un nuovo computer o **`🔄 Ripristina Codice + Chat`** dentro **`🔍 Esamina`** per clonare il codice da GitHub e ricaricare tutta la conversazione.
 - **🌐 Multilingua automatico**: rileva la lingua del computer (`IT`, `EN`, `ES`, `FR`, `DE`) con selettore manuale in **`?`**.
 
 ---
