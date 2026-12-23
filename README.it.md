@@ -39,8 +39,9 @@ Scarica ThreadPin, ti chiede la Beta Key, configura automaticamente tutte le AI 
 
 ---
 
-## 💬 Segnala Bug & Suggerisci Idee
+## 💬 Community, Bug & Suggerimenti
 
+- **[💬 Entra nella Community Discord](https://discord.gg/t5KUMQbF3)**
 - **[🐛 Segnala un Bug (`beta@imagoviva.dev`)](mailto:beta@imagoviva.dev?subject=ThreadPin%20Bug%20Report)**
 - **[💡 Suggerisci una Funzione (`beta@imagoviva.dev`)](mailto:beta@imagoviva.dev?subject=ThreadPin%20Feature%20Idea)**
 - Oppure apri una [GitHub Issue](https://github.com/imagovivaproject-dev/topic-postits/issues).

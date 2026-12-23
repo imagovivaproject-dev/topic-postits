@@ -59,9 +59,10 @@ The installer downloads ThreadPin, asks for your Beta Key, automatically configu
 
 ---
 
-## 💬 Feedback, Bug Reports & Feature Requests
+## 💬 Community, Bug Reports & Feature Requests
 
-Found a bug or have an idea for a new feature?
+Join the community or share feedback:
+- **[💬 Join our Discord Community](https://discord.gg/t5KUMQbF3)**
 - **[🐛 Report a Bug (`beta@imagoviva.dev`)](mailto:beta@imagoviva.dev?subject=ThreadPin%20Bug%20Report)**
 - **[💡 Suggest a Feature (`beta@imagoviva.dev`)](mailto:beta@imagoviva.dev?subject=ThreadPin%20Feature%20Idea)**
 - Or open a [GitHub Issue](https://github.com/imagovivaproject-dev/topic-postits/issues).
