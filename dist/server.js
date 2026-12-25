@@ -21800,6 +21800,12 @@ var PostitStore = class {
     data.preferredLang = cleaned;
     return this.write(data);
   }
+  setLocalBackupDir(dir) {
+    const data = this.read();
+    const cleaned = dir?.trim() ? path.resolve(dir.trim().replace(/^~(?=\/|$)/, os.homedir())) : void 0;
+    data.localBackupDir = cleaned;
+    return this.write(data);
+  }
   clearDone() {
     const data = this.read();
     const before = data.postits.length;
@@ -22040,6 +22046,228 @@ function exportVaultToDir(vaultDir, boardData, snapshots) {
     postitCount: boardData.postits.length,
     snapshotCount: snapshots.length,
     indexPath
+  };
+}
+var DEFAULT_LOCAL_BACKUP_DIR = path.join(os.homedir(), "Documents", "ThreadPin-Backups");
+var EXCLUDED_DIRS = /* @__PURE__ */ new Set([
+  "node_modules",
+  ".git",
+  ".hg",
+  ".svn",
+  "dist",
+  "build",
+  "out",
+  ".next",
+  ".nuxt",
+  ".svelte-kit",
+  ".astro",
+  ".output",
+  "coverage",
+  ".parcel-cache",
+  ".turbo",
+  ".vite",
+  ".cache",
+  "__pycache__",
+  ".pytest_cache",
+  ".mypy_cache",
+  ".venv",
+  "venv",
+  "env",
+  "vendor",
+  "Pods",
+  ".gradle",
+  "target"
+]);
+var EXCLUDED_FILE_NAMES = /* @__PURE__ */ new Set([".DS_Store", "Thumbs.db"]);
+var EXCLUDED_FILE_EXTS = [".log", ".tmp", ".swp", ".bak"];
+function shouldExcludeEntry(name, isDirectory) {
+  if (isDirectory) return EXCLUDED_DIRS.has(name);
+  if (EXCLUDED_FILE_NAMES.has(name)) return true;
+  if (name.startsWith("npm-debug.log")) return true;
+  const lower = name.toLowerCase();
+  return EXCLUDED_FILE_EXTS.some((ext) => lower.endsWith(ext));
+}
+function copySlimmedRecursive(src, dest, stats) {
+  fs.mkdirSync(dest, { recursive: true });
+  const entries = fs.readdirSync(src, { withFileTypes: true });
+  for (const entry of entries) {
+    if (entry.isSymbolicLink()) {
+      stats.skippedEntries++;
+      continue;
+    }
+    const isDir = entry.isDirectory();
+    if (shouldExcludeEntry(entry.name, isDir)) {
+      stats.skippedEntries++;
+      continue;
+    }
+    const srcPath = path.join(src, entry.name);
+    const destPath = path.join(dest, entry.name);
+    if (isDir) {
+      copySlimmedRecursive(srcPath, destPath, stats);
+    } else if (entry.isFile()) {
+      fs.copyFileSync(srcPath, destPath);
+      stats.copiedFiles++;
+      try {
+        stats.totalBytes += fs.statSync(destPath).size;
+      } catch {
+      }
+    }
+  }
+}
+function backupProjectLocally(params) {
+  const resolvedSource = path.resolve(params.sourceDir.trim().replace(/^~(?=\/|$)/, os.homedir()));
+  if (!fs.existsSync(resolvedSource) || !fs.statSync(resolvedSource).isDirectory()) {
+    throw new Error(`Cartella sorgente non trovata: ${resolvedSource}`);
+  }
+  const rootDir = params.backupRootDir?.trim() ? path.resolve(params.backupRootDir.trim().replace(/^~(?=\/|$)/, os.homedir())) : DEFAULT_LOCAL_BACKUP_DIR;
+  const safeDirName = params.projectName.trim().replace(/[<>:"/\\|?*]+/g, "-").replace(/\s+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "") || path.basename(resolvedSource) || "project";
+  const backupPath = path.join(rootDir, safeDirName);
+  const sourceDest = path.join(backupPath, "source");
+  const threadpinDest = path.join(backupPath, "threadpin");
+  if (fs.existsSync(sourceDest)) {
+    fs.rmSync(sourceDest, { recursive: true, force: true });
+  }
+  fs.mkdirSync(threadpinDest, { recursive: true });
+  const stats = { copiedFiles: 0, skippedEntries: 0, totalBytes: 0 };
+  copySlimmedRecursive(resolvedSource, sourceDest, stats);
+  const needle = params.projectName.trim().toLowerCase();
+  const projPostits = params.boardData.postits.filter(
+    (p) => (p.topicTag || "").trim().toLowerCase() === needle
+  );
+  const projSnaps = params.snapshots.filter(
+    (s) => (s.topicTag || "").trim().toLowerCase() === needle
+  );
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  fs.writeFileSync(
+    path.join(threadpinDest, "postits.json"),
+    `${JSON.stringify({ version: 1, updatedAt: now, postits: projPostits }, null, 2)}
+`,
+    "utf8"
+  );
+  fs.writeFileSync(
+    path.join(threadpinDest, "snapshots.json"),
+    `${JSON.stringify({ version: 1, updatedAt: now, snapshots: projSnaps }, null, 2)}
+`,
+    "utf8"
+  );
+  const readmeLines = [
+    `# \u{1F4C1} ${params.projectName.trim() || safeDirName}`,
+    "",
+    `> Backup locale snellito creato il ${now.slice(0, 16).replace("T", " ")} UTC`,
+    `> Sorgente originale: \`${resolvedSource}\``,
+    `> File copiati: **${stats.copiedFiles}** \xB7 Elementi inutili esclusi: **${stats.skippedEntries}**`,
+    ""
+  ];
+  if (projSnaps.length > 0) {
+    readmeLines.push("## \u{1F4BE} Conversazioni salvate", "");
+    for (const s of projSnaps) {
+      readmeLines.push(`- **${s.name}** (\`${s.id}\`): ${s.summary}`);
+    }
+    readmeLines.push("");
+  }
+  if (projPostits.length > 0) {
+    readmeLines.push("## \u{1F4CC} Post-it", "");
+    for (const p of projPostits) {
+      readmeLines.push(`- **${p.title}** (${p.category}/${p.status}): ${p.summary}`);
+    }
+    readmeLines.push("");
+  }
+  fs.writeFileSync(path.join(threadpinDest, "README.md"), `${readmeLines.join("\n")}
+`, "utf8");
+  const meta = {
+    projectName: params.projectName.trim() || safeDirName,
+    safeDirName,
+    sourceDir: resolvedSource,
+    backupPath,
+    createdAt: now,
+    copiedFiles: stats.copiedFiles,
+    skippedEntries: stats.skippedEntries,
+    totalBytes: stats.totalBytes,
+    postitCount: projPostits.length,
+    snapshotCount: projSnaps.length
+  };
+  fs.writeFileSync(path.join(backupPath, "backup-meta.json"), `${JSON.stringify(meta, null, 2)}
+`, "utf8");
+  return meta;
+}
+function listLocalBackups(backupRootDir) {
+  const rootDir = backupRootDir?.trim() ? path.resolve(backupRootDir.trim().replace(/^~(?=\/|$)/, os.homedir())) : DEFAULT_LOCAL_BACKUP_DIR;
+  if (!fs.existsSync(rootDir)) {
+    return { backupRootDir: rootDir, backups: [] };
+  }
+  const backups = [];
+  for (const entry of fs.readdirSync(rootDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const metaPath = path.join(rootDir, entry.name, "backup-meta.json");
+    if (!fs.existsSync(metaPath)) continue;
+    try {
+      const parsed = JSON.parse(fs.readFileSync(metaPath, "utf8"));
+      if (parsed?.projectName) backups.push(parsed);
+    } catch {
+    }
+  }
+  backups.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  return { backupRootDir: rootDir, backups };
+}
+function restoreProjectLocally(params) {
+  const rootDir = params.backupRootDir?.trim() ? path.resolve(params.backupRootDir.trim().replace(/^~(?=\/|$)/, os.homedir())) : DEFAULT_LOCAL_BACKUP_DIR;
+  const safeName = params.projectName.trim().replace(/[<>:"/\\|?*]+/g, "-").replace(/\s+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+  const backupPath = path.join(rootDir, safeName);
+  const sourceSrc = path.join(backupPath, "source");
+  if (!fs.existsSync(sourceSrc)) {
+    throw new Error(`Backup non trovato in: ${backupPath}`);
+  }
+  const resolvedTarget = path.resolve(params.targetDir.trim().replace(/^~(?=\/|$)/, os.homedir()));
+  const stats = { copiedFiles: 0, skippedEntries: 0, totalBytes: 0 };
+  copySlimmedRecursive(sourceSrc, resolvedTarget, stats);
+  let addedPostits = 0;
+  let addedSnapshots = 0;
+  const pPath = path.join(backupPath, "threadpin", "postits.json");
+  if (fs.existsSync(pPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(pPath, "utf8"));
+      const incoming = Array.isArray(parsed?.postits) ? parsed.postits : [];
+      const existingIds = new Set(params.store.read().postits.map((p) => p.id));
+      for (const p of incoming) {
+        if (p?.title && !existingIds.has(p.id)) {
+          params.store.add({
+            title: p.title,
+            summary: p.summary || "",
+            category: p.category,
+            status: p.status,
+            topicTag: p.topicTag,
+            resumePrompt: p.resumePrompt,
+            relatedFiles: p.relatedFiles,
+            pinned: p.pinned,
+            parkPreviousActive: false
+          });
+          addedPostits++;
+        }
+      }
+    } catch {
+    }
+  }
+  const sPath = path.join(backupPath, "threadpin", "snapshots.json");
+  if (fs.existsSync(sPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(sPath, "utf8"));
+      const incoming = Array.isArray(parsed?.snapshots) ? parsed.snapshots : [];
+      const existingIds = new Set(params.snapshotStore.read().map((s) => s.id));
+      for (const s of incoming) {
+        if (s?.name && s?.summary && !existingIds.has(s.id)) {
+          params.snapshotStore.save(s);
+          addedSnapshots++;
+        }
+      }
+    } catch {
+    }
+  }
+  return {
+    targetDir: resolvedTarget,
+    copiedFiles: stats.copiedFiles,
+    addedPostits,
+    addedSnapshots,
+    hasPackageJson: fs.existsSync(path.join(resolvedTarget, "package.json"))
   };
 }
 
@@ -22871,6 +23099,140 @@ mcp.registerTool(
         addedSnapshots
       }
     };
+  }
+);
+mcp.registerTool(
+  "app_set_backup_dir",
+  {
+    title: "Set local backup folder (app-only)",
+    description: "Save the user preferred local backup root folder.",
+    inputSchema: {
+      dir: external_exports.string().max(400)
+    },
+    _meta: { ui: { visibility: ["app"] } }
+  },
+  async ({ dir }) => {
+    const board = store.setLocalBackupDir(dir);
+    const effectiveDir = board.localBackupDir || DEFAULT_LOCAL_BACKUP_DIR;
+    return {
+      content: [{ type: "text", text: `Local backup folder set to ${effectiveDir}` }],
+      structuredContent: { board, backupRootDir: effectiveDir }
+    };
+  }
+);
+mcp.registerTool(
+  "app_list_local_backups",
+  {
+    title: "List local slimmed project backups (app-only)",
+    description: "List all local backups inside the configured backup folder.",
+    inputSchema: {},
+    _meta: { ui: { visibility: ["app"] } }
+  },
+  async () => {
+    const board = store.read();
+    const res = listLocalBackups(board.localBackupDir);
+    return {
+      content: [{ type: "text", text: `Found ${res.backups.length} local backups in ${res.backupRootDir}.` }],
+      structuredContent: res
+    };
+  }
+);
+mcp.registerTool(
+  "app_backup_project_local",
+  {
+    title: "Backup project source locally with auto-slimming (app-only)",
+    description: "Copy project source code excluding node_modules, build artifacts, caches and logs, plus its ThreadPin post-its and snapshots.",
+    inputSchema: {
+      sourceDir: external_exports.string().min(1).max(500),
+      projectName: external_exports.string().min(1).max(120)
+    },
+    _meta: { ui: { visibility: ["app"] } }
+  },
+  async ({ sourceDir, projectName }) => {
+    try {
+      const board = store.read();
+      const meta = backupProjectLocally({
+        sourceDir,
+        projectName,
+        backupRootDir: board.localBackupDir,
+        boardData: board,
+        snapshots: snapshotStore.read()
+      });
+      return {
+        content: [
+          {
+            type: "text",
+            text: `Backed up ${meta.projectName} (${meta.copiedFiles} files, ${meta.skippedEntries} skipped) to ${meta.backupPath}.`
+          }
+        ],
+        structuredContent: { ok: true, meta }
+      };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Local backup failed";
+      return {
+        isError: true,
+        content: [{ type: "text", text: msg }],
+        structuredContent: { ok: false, error: msg }
+      };
+    }
+  }
+);
+mcp.registerTool(
+  "app_restore_project_local",
+  {
+    title: "Restore project source and chat data from local backup (app-only)",
+    description: "Restore slimmed source files to a destination folder, smart-merge Post-its/Snapshots, and optionally run npm install.",
+    inputSchema: {
+      projectName: external_exports.string().min(1).max(120),
+      targetDir: external_exports.string().min(1).max(500),
+      autoInstallDeps: external_exports.boolean().optional()
+    },
+    _meta: { ui: { visibility: ["app"] } }
+  },
+  async ({ projectName, targetDir, autoInstallDeps }) => {
+    try {
+      const board = store.read();
+      const res = restoreProjectLocally({
+        backupRootDir: board.localBackupDir,
+        projectName,
+        targetDir,
+        store,
+        snapshotStore
+      });
+      let depsInstalled = false;
+      let depsError;
+      if (autoInstallDeps && res.hasPackageJson) {
+        try {
+          await execFileAsync("npm", ["install"], { cwd: res.targetDir, timeout: 12e4 });
+          depsInstalled = true;
+        } catch (err) {
+          depsError = err instanceof Error ? err.message : "npm install failed";
+        }
+      }
+      return {
+        content: [
+          {
+            type: "text",
+            text: `Restored ${projectName} into ${res.targetDir} (${res.copiedFiles} files, +${res.addedPostits} post-its, +${res.addedSnapshots} conv).`
+          }
+        ],
+        structuredContent: {
+          ok: true,
+          ...res,
+          depsInstalled,
+          depsError,
+          board: store.read(),
+          snapshots: snapshotStore.read()
+        }
+      };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Local restore failed";
+      return {
+        isError: true,
+        content: [{ type: "text", text: msg }],
+        structuredContent: { ok: false, error: msg }
+      };
+    }
   }
 );
 mcp.registerTool(
