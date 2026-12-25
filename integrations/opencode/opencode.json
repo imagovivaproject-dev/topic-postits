@@ -1,0 +1,13 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "topic-postits": {
+      "type": "local",
+      "command": ["node", "/ABS/PATH/TO/topic-postits/dist/server.js", "--web-port=4173"],
+      "enabled": true,
+      "environment": {
+        "IMAGOVIVA_LICENSE_KEY": "IMV-XXXX-XXXX-XXXX"
+      }
+    }
+  }
+}

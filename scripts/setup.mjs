@@ -27,6 +27,7 @@ Targets (if omitted, detects installed AIs interactively):
   --claude            Configure Claude Desktop MCP + global ~/.claude/CLAUDE.md rule
   --cursor            Configure Cursor MCP (~/.cursor/mcp.json) + global rule
   --vscode            Configure VS Code MCP (user mcp.json)
+  --opencode          Configure OpenCode (~/.config/opencode/opencode.json) + global AGENTS.md
   --gemini-cli        Configure Gemini CLI (~/.gemini/settings.json) + ~/.gemini/GEMINI.md
   --all               Configure all detected AIs
 
@@ -59,6 +60,7 @@ function parseCli(argv) {
     else if (a === '--claude') opts.targets.add('claude');
     else if (a === '--cursor') opts.targets.add('cursor');
     else if (a === '--vscode') opts.targets.add('vscode');
+    else if (a === '--opencode') opts.targets.add('opencode');
     else if (a === '--gemini-cli') opts.targets.add('gemini-cli');
     else if (a === '--all') opts.all = true;
     else if (a === '--no-web') opts.noWeb = true;
@@ -107,6 +109,9 @@ function detectInstalledAIs() {
   }
   if (fs.existsSync(path.dirname(getVSCodeMcpPath()))) {
     detected.push('vscode');
+  }
+  if (fs.existsSync(path.join(home, '.config', 'opencode'))) {
+    detected.push('opencode');
   }
   return detected;
 }
@@ -235,7 +240,7 @@ async function main() {
       return;
     }
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-    const allTargets = ['antigravity', 'claude', 'cursor', 'vscode', 'gemini-cli'];
+    const allTargets = ['antigravity', 'claude', 'cursor', 'vscode', 'opencode', 'gemini-cli'];
     console.log('\nDetected AIs:', detected.length ? detected.join(', ') : 'none');
     console.log('Available targets:', allTargets.join(', '));
     const answer = await rl.question(
@@ -298,6 +303,23 @@ async function main() {
         buildServerEntry(opts, true, true),
         opts.dryRun,
       );
+    } else if (target === 'opencode') {
+      const cmd = ['node', serverPath];
+      if (!opts.noWeb) cmd.push(`--web-port=${opts.webPort}`);
+      const ocEntry = {
+        type: 'local',
+        command: cmd,
+        enabled: true,
+        ...(opts.licenseKey ? { environment: { IMAGOVIVA_LICENSE_KEY: opts.licenseKey } } : {}),
+      };
+      mergeJsonConfig(
+        path.join(home, '.config', 'opencode', 'opencode.json'),
+        'mcp',
+        'topic-postits',
+        ocEntry,
+        opts.dryRun,
+      );
+      upsertMarkedMarkdown(path.join(home, '.config', 'opencode', 'AGENTS.md'), genericRule, opts.dryRun);
     } else if (target === 'gemini-cli') {
       mergeJsonConfig(
         path.join(home, '.gemini', 'settings.json'),
