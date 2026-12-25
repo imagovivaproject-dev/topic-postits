@@ -23102,6 +23102,61 @@ mcp.registerTool(
   }
 );
 mcp.registerTool(
+  "app_pick_folder",
+  {
+    title: "Pick a local folder via native OS dialog (app-only)",
+    description: "Open the native OS folder picker (Finder on macOS, Explorer on Windows, zenity on Linux) and return the selected folder path.",
+    inputSchema: {
+      prompt: external_exports.string().max(120).optional()
+    },
+    _meta: { ui: { visibility: ["app"] } }
+  },
+  async ({ prompt }) => {
+    const title = (prompt || "Scegli una cartella").replace(/["'`$\\]/g, "");
+    try {
+      let selected = "";
+      if (process.platform === "darwin") {
+        const { stdout } = await execFileAsync(
+          "osascript",
+          ["-e", `POSIX path of (choose folder with prompt "${title}")`],
+          { timeout: 12e4 }
+        );
+        selected = stdout.trim().replace(/\/+$/, "") || "/";
+      } else if (process.platform === "win32") {
+        const psScript = `Add-Type -AssemblyName System.Windows.Forms; $d = New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description = '${title}'; if ($d.ShowDialog() -eq 'OK') { Write-Output $d.SelectedPath }`;
+        const { stdout } = await execFileAsync(
+          "powershell",
+          ["-NoProfile", "-Command", psScript],
+          { timeout: 12e4 }
+        );
+        selected = stdout.trim();
+      } else {
+        const { stdout } = await execFileAsync(
+          "zenity",
+          ["--file-selection", "--directory", `--title=${title}`],
+          { timeout: 12e4 }
+        );
+        selected = stdout.trim();
+      }
+      if (!selected) {
+        return {
+          content: [{ type: "text", text: "Folder selection cancelled." }],
+          structuredContent: { cancelled: true }
+        };
+      }
+      return {
+        content: [{ type: "text", text: `Selected folder: ${selected}` }],
+        structuredContent: { cancelled: false, path: selected, folderName: path3.basename(selected) }
+      };
+    } catch {
+      return {
+        content: [{ type: "text", text: "Folder selection cancelled." }],
+        structuredContent: { cancelled: true }
+      };
+    }
+  }
+);
+mcp.registerTool(
   "app_set_backup_dir",
   {
     title: "Set local backup folder (app-only)",
