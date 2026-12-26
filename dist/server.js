@@ -22275,6 +22275,164 @@ function restoreProjectLocally(params) {
     hasPackageJson: fs.existsSync(path.join(resolvedTarget, "package.json"))
   };
 }
+var STOPWORDS = /* @__PURE__ */ new Set([
+  "the",
+  "and",
+  "for",
+  "with",
+  "that",
+  "this",
+  "from",
+  "your",
+  "into",
+  "have",
+  "are",
+  "was",
+  "were",
+  "app",
+  "project",
+  "progetto",
+  "della",
+  "delle",
+  "dello",
+  "degli",
+  "nella",
+  "nelle",
+  "con",
+  "per",
+  "che",
+  "una",
+  "uno",
+  "gli",
+  "come",
+  "sono",
+  "tutti",
+  "tutte",
+  "ogni",
+  "sul",
+  "sulla",
+  "sui",
+  "tra",
+  "file",
+  "files",
+  "code",
+  "codice",
+  "local",
+  "locale",
+  "usa",
+  "usare",
+  "crea",
+  "creare",
+  "gestione"
+]);
+function extractKeywords(text) {
+  const words = text.toLowerCase().replace(/[^a-z0-9àèéìòù]+/gi, " ").split(/\s+/).filter((w) => w.length >= 3 && !STOPWORDS.has(w));
+  return new Set(words);
+}
+function readDiskProjectSummary(dirPath) {
+  const pkgPath = path.join(dirPath, "package.json");
+  if (fs.existsSync(pkgPath)) {
+    try {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+      if (typeof pkg?.description === "string" && pkg.description.trim()) {
+        return pkg.description.trim().slice(0, 180);
+      }
+    } catch {
+    }
+  }
+  const readmePath = path.join(dirPath, "README.md");
+  if (fs.existsSync(readmePath)) {
+    try {
+      const lines = fs.readFileSync(readmePath, "utf8").split(/\r?\n/).map((l) => l.replace(/^#+\s*/, "").replace(/!\[.*?\]\(.*?\)/g, "").trim()).filter((l) => l.length > 12 && !l.startsWith("<") && !l.startsWith("http"));
+      if (lines.length > 0) return lines[0].slice(0, 180);
+    } catch {
+    }
+  }
+  return "";
+}
+function analyzeProjects(params) {
+  const map = /* @__PURE__ */ new Map();
+  const ensure = (rawName, source) => {
+    const name = rawName.trim() || "Generale";
+    const key = name.toLowerCase();
+    let entry = map.get(key);
+    if (!entry) {
+      entry = {
+        item: { name, description: "", source, postitCount: 0, snapshotCount: 0 },
+        corpus: name
+      };
+      map.set(key, entry);
+    } else if (entry.item.source !== source) {
+      entry.item.source = "both";
+    }
+    return entry;
+  };
+  for (const s of params.snapshots) {
+    const entry = ensure(s.topicTag || s.name, "threadpin");
+    entry.item.snapshotCount++;
+    if (!entry.item.description && (s.appOverview?.trim() || s.summary?.trim())) {
+      entry.item.description = (s.appOverview?.trim() || s.summary.trim()).slice(0, 180);
+    }
+    entry.corpus += ` ${s.name} ${s.appOverview || ""} ${s.summary || ""}`;
+  }
+  for (const p of params.boardData.postits) {
+    const entry = ensure(p.topicTag || "Generale", "threadpin");
+    entry.item.postitCount++;
+    if (!entry.item.description && p.summary?.trim()) {
+      entry.item.description = p.summary.trim().slice(0, 180);
+    }
+    entry.corpus += ` ${p.title} ${p.summary || ""}`;
+  }
+  let scannedDir;
+  if (params.scanDir?.trim()) {
+    const resolved = path.resolve(params.scanDir.trim().replace(/^~(?=\/|$)/, os.homedir()));
+    if (fs.existsSync(resolved) && fs.statSync(resolved).isDirectory()) {
+      scannedDir = resolved;
+      for (const d of fs.readdirSync(resolved, { withFileTypes: true })) {
+        if (!d.isDirectory() || d.name.startsWith(".") || EXCLUDED_DIRS.has(d.name)) continue;
+        const full = path.join(resolved, d.name);
+        const hasProjectFile = fs.existsSync(path.join(full, "package.json")) || fs.existsSync(path.join(full, "README.md")) || fs.existsSync(path.join(full, "pubspec.yaml")) || fs.existsSync(path.join(full, "requirements.txt")) || fs.existsSync(path.join(full, ".git"));
+        if (!hasProjectFile) continue;
+        const desc = readDiskProjectSummary(full);
+        const entry = ensure(d.name, "disk");
+        entry.item.diskPath = full;
+        if (!entry.item.description && desc) entry.item.description = desc;
+        entry.corpus += ` ${d.name} ${desc}`;
+      }
+    }
+  }
+  const entries = Array.from(map.values()).filter((e) => e.item.name.toLowerCase() !== "generale");
+  const keywordSets = entries.map((e) => extractKeywords(e.corpus));
+  const similarPairs = [];
+  for (let i = 0; i < entries.length; i++) {
+    for (let j = i + 1; j < entries.length; j++) {
+      const setA = keywordSets[i];
+      const setB = keywordSets[j];
+      if (setA.size === 0 || setB.size === 0) continue;
+      const shared = [];
+      for (const w of setA) {
+        if (setB.has(w)) shared.push(w);
+      }
+      if (shared.length < 2) continue;
+      const unionSize = setA.size + setB.size - shared.length;
+      const similarity = Math.round(shared.length / unionSize * 100);
+      if (similarity >= 12 || shared.length >= 3) {
+        similarPairs.push({
+          projectA: entries[i].item.name,
+          projectB: entries[j].item.name,
+          similarity,
+          sharedKeywords: shared.slice(0, 6)
+        });
+      }
+    }
+  }
+  similarPairs.sort((a, b) => b.similarity - a.similarity);
+  const projects = entries.map((e) => ({
+    ...e.item,
+    description: e.item.description || "Nessuna descrizione salvata ancora."
+  })).sort((a, b) => a.name.localeCompare(b.name));
+  return { projects, similarPairs, scannedDir };
+}
 
 // src/license.ts
 import fs2 from "node:fs";
@@ -23113,6 +23271,33 @@ mcp.registerTool(
         addedPostits,
         addedSnapshots
       }
+    };
+  }
+);
+mcp.registerTool(
+  "app_analyze_projects",
+  {
+    title: "Analyze all projects and detect similar ones (app-only)",
+    description: "Summarize all ThreadPin projects (and optionally scan a local directory) and detect similar/overlapping projects.",
+    inputSchema: {
+      scanDir: external_exports.string().max(500).optional()
+    },
+    _meta: { ui: { visibility: ["app"] } }
+  },
+  async ({ scanDir }) => {
+    const res = analyzeProjects({
+      boardData: store.read(),
+      snapshots: snapshotStore.read(),
+      scanDir
+    });
+    return {
+      content: [
+        {
+          type: "text",
+          text: `Analyzed ${res.projects.length} projects and found ${res.similarPairs.length} similar pairs.`
+        }
+      ],
+      structuredContent: res
     };
   }
 );
