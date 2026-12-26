@@ -21806,6 +21806,11 @@ var PostitStore = class {
     data.localBackupDir = cleaned;
     return this.write(data);
   }
+  setAutoBackupOnSave(enabled) {
+    const data = this.read();
+    data.autoBackupOnSave = enabled;
+    return this.write(data);
+  }
   clearDone() {
     const data = this.read();
     const before = data.postits.length;
@@ -22864,14 +22869,24 @@ mcp.registerTool(
       ...args,
       postitIds: linked.map((p) => p.id)
     });
+    const currentBoard = store.read();
+    let autoBackedUp = false;
+    if (currentBoard.autoBackupOnSave) {
+      try {
+        const vaultDir = path3.join(os2.homedir(), "Documents", "ThreadPin-Vault");
+        exportVaultToDir(vaultDir, currentBoard, snapshots);
+        autoBackedUp = true;
+      } catch {
+      }
+    }
     return {
       content: [
         {
           type: "text",
-          text: `\u{1F4BE} Saved conversation snapshot **${snapshot.name}** (\`${snapshot.id}\`) with ${snapshot.postitIds.length} linked post-its.`
+          text: `\u{1F4BE} Saved conversation snapshot **${snapshot.name}** (\`${snapshot.id}\`) with ${snapshot.postitIds.length} linked post-its.${autoBackedUp ? " (Vault locale aggiornato automaticamente)" : ""}`
         }
       ],
-      structuredContent: { board: store.read(), snapshots, snapshot }
+      structuredContent: { board: currentBoard, snapshots, snapshot, autoBackedUp }
     };
   }
 );
@@ -23154,6 +23169,24 @@ mcp.registerTool(
         structuredContent: { cancelled: true }
       };
     }
+  }
+);
+mcp.registerTool(
+  "app_set_auto_backup",
+  {
+    title: "Toggle auto-backup Vault on save_snapshot (app-only)",
+    description: "Enable or disable automatic local Vault export whenever a conversation snapshot is saved.",
+    inputSchema: {
+      enabled: external_exports.boolean()
+    },
+    _meta: { ui: { visibility: ["app"] } }
+  },
+  async ({ enabled }) => {
+    const board = store.setAutoBackupOnSave(enabled);
+    return {
+      content: [{ type: "text", text: `Auto-backup on save ${enabled ? "enabled" : "disabled"}.` }],
+      structuredContent: { board, autoBackupOnSave: enabled }
+    };
   }
 );
 mcp.registerTool(
